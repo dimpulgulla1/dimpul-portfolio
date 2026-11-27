@@ -1,47 +1,34 @@
-
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import ChromeScene from "./ChromeScene";
+import PortfolioHub from "./PortfolioHub";
 import "./PortfolioProjects.css";
 import "./ReturnOverlay.css";
 
+const HOME_ITEMS = ".hero-content, .site-header, .site-footer";
+
 export default function App() {
-  const projectRef = useRef(null);
-  const projectBallRef = useRef(null);
+  const hubRef = useRef(null);
+  const artRef = useRef(null);
+  const [detailOpen, setDetailOpen] = useState(false);
   const timelineRef = useRef(null);
   const morphProgress = useRef({ value: 0 });
   const busyRef = useRef(false);
-
   const [mode, setMode] = useState("home");
 
-  const homeContent =
-    ".hero-content, .site-header, .site-footer";
-
-  const projectContent =
-    ".dg-work-header, .dg-work-copy, " +
-    ".dg-work-visual-top, .dg-work-visual-bottom, " +
-    ".dg-work-footer";
-
-  const reducedMotion = () =>
-    window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+  const reduceMotion = () =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   useEffect(() => {
-    if (reducedMotion()) return;
+    gsap.set(hubRef.current, { autoAlpha: 0 });
+    if (reduceMotion()) return;
 
-    const context = gsap.context(() => {
+    const intro = gsap.context(() => {
       gsap.fromTo(
         ".hero-title",
         { opacity: 0, y: 45 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 1,
-          ease: "power3.out",
-        }
+        { opacity: 1, y: 0, duration: 1, ease: "power3.out" }
       );
-
       gsap.fromTo(
         ".reveal-ui",
         { opacity: 0, y: 12 },
@@ -56,14 +43,13 @@ export default function App() {
     });
 
     return () => {
-      context.revert();
+      intro.revert();
       timelineRef.current?.kill();
     };
   }, []);
 
   const stopAnimations = () => {
     timelineRef.current?.kill();
-
     gsap.killTweensOf([
       ".hero-title",
       ".reveal-ui",
@@ -73,293 +59,163 @@ export default function App() {
     ]);
   };
 
-  const finishProject = () => {
+  const finishPortfolio = () => {
     morphProgress.current.value = 1;
-
-    gsap.set(projectRef.current, {
-      autoAlpha: 1,
-    });
-
-    gsap.set(projectContent, {
-      opacity: 1,
-      clearProps: "transform",
-    });
-
-    gsap.set(".dg-work-orb", {
-      opacity: 1,
-    });
-
-    gsap.set(homeContent, {
-      opacity: 0,
-      clearProps: "transform",
-    });
-
+    gsap.set(hubRef.current, { autoAlpha: 1 });
+    gsap.set(HOME_ITEMS, { opacity: 0 });
     busyRef.current = false;
-    setMode("project");
+    setMode("hub");
   };
 
   const finishHome = () => {
     morphProgress.current.value = 0;
-
-    gsap.set(projectRef.current, {
-      autoAlpha: 0,
-    });
-
-    gsap.set(homeContent, {
-      opacity: 1,
-      clearProps: "transform",
-    });
-
-    gsap.set(projectContent, {
-      opacity: 1,
-      clearProps: "transform",
-    });
-
-    gsap.set(".dg-work-orb", {
-      opacity: 1,
-    });
-
+    setDetailOpen(false);
+    gsap.set(hubRef.current, { autoAlpha: 0 });
+    gsap.set(HOME_ITEMS, { opacity: 1, clearProps: "transform" });
+    gsap.set(
+      ".hero-title, .welcome-text, .hero-description, .connect-button",
+      { opacity: 1, clearProps: "transform" }
+    );
     busyRef.current = false;
     setMode("home");
   };
 
   const viewMyWork = () => {
-    if (busyRef.current) return;
-
+    if (busyRef.current || mode !== "home") return;
     busyRef.current = true;
     stopAnimations();
 
-    if (reducedMotion()) {
-      finishProject();
+    if (reduceMotion()) {
+      finishPortfolio();
       return;
     }
 
     setMode("enter");
-
-    gsap.set(projectRef.current, {
-      autoAlpha: 0,
-    });
-
-    gsap.set(projectContent, {
-      opacity: 0,
-      y: 12,
-    });
-
-    gsap.set(".dg-work-orb", {
-      opacity: 0,
-    });
-
-    const tl = gsap.timeline({
-      onComplete: finishProject,
-    });
-
+    gsap.set(hubRef.current, { autoAlpha: 0 });
+    // Keep the original home-to-particles motion, without a page jump.
+    const tl = gsap.timeline({ onComplete: finishPortfolio });
     timelineRef.current = tl;
 
-    // Original forward transition.
-    tl.to(homeContent, {
+    tl.to(HOME_ITEMS, {
       opacity: 0,
-      duration: 0.35,
+      duration: 0.42,
       ease: "power2.inOut",
     }, 0);
 
     tl.to(morphProgress.current, {
-      value: 0.65,
-      duration: 0.85,
+      value: 0.68,
+      duration: 0.95,
       ease: "power2.inOut",
     }, 0.05);
 
-    tl.set(projectRef.current, {
-      visibility: "visible",
-    }, 0.48);
-
-    tl.to(projectRef.current, {
+    tl.set(hubRef.current, { visibility: "visible" }, 0.88);
+    tl.to(hubRef.current, {
       opacity: 1,
-      duration: 0.55,
-      ease: "power2.inOut",
-    }, 0.48);
-
-    tl.to(morphProgress.current, {
-      value: 1,
-      duration: 0.82,
+      duration: 0.68,
       ease: "power2.inOut",
     }, 0.88);
 
-    tl.to(".dg-work-orb", {
-      opacity: 1,
-      duration: 0.48,
+    tl.to(morphProgress.current, {
+      value: 1,
+      duration: 0.75,
       ease: "power2.inOut",
-    }, 1.19);
-
-    tl.to(projectContent, {
-      opacity: 1,
-      y: 0,
-      duration: 0.48,
-      stagger: 0.025,
-      ease: "power2.out",
-    }, 1.05);
+    }, 0.91);
   };
 
   const backToHome = () => {
-    if (busyRef.current) return;
-
+    if (busyRef.current || mode !== "hub" || detailOpen) return;
     busyRef.current = true;
     stopAnimations();
 
-    if (reducedMotion()) {
+    if (reduceMotion()) {
       finishHome();
       return;
     }
 
     setMode("exit");
+    gsap.set(HOME_ITEMS, { opacity: 0 });
+    gsap.set(
+      ".hero-title, .welcome-text, .hero-description, .connect-button",
+      { opacity: 0 }
+    );
 
-    // Keep the entire homepage text hidden
-    // until the sculpture is nearly restored.
-    gsap.set(homeContent, {
-      opacity: 0,
-    });
-
-    const tl = gsap.timeline({
-      onComplete: finishHome,
-    });
-
+    const tl = gsap.timeline({ onComplete: finishHome });
     timelineRef.current = tl;
 
-    // 1. Project ball becomes particles.
-    tl.to(".dg-work-orb", {
+    // Portfolio disappears while blue particles reappear.
+    tl.to(hubRef.current, {
       opacity: 0,
-      duration: 0.35,
+      duration: 0.55,
       ease: "power2.inOut",
     }, 0);
-
-    tl.to(projectContent, {
-      opacity: 0,
-      y: 8,
-      duration: 0.35,
-      ease: "power2.inOut",
-    }, 0);
-
-    // 2. Particles return toward the center.
     tl.to(morphProgress.current, {
-      value: 0.7,
-      duration: 0.5,
+      value: 0.68,
+      duration: 0.64,
       ease: "power2.inOut",
     }, 0.05);
+    tl.set(hubRef.current, { visibility: "hidden" }, 0.56);
 
-    // 3. Remove project layer gradually.
-    tl.to(projectRef.current, {
-      opacity: 0,
-      duration: 0.65,
-      ease: "power2.inOut",
-    }, 0.3);
-
-    tl.to(morphProgress.current, {
-      value: 0.3,
-      duration: 0.7,
-      ease: "power2.inOut",
-    }, 0.5);
-
-    tl.set(projectRef.current, {
-      visibility: "hidden",
-    }, 1.04);
-
-    // 4. Finish reassembling the chrome spiral.
+    // Particles become the original chrome sculpture again.
     tl.to(morphProgress.current, {
       value: 0,
-      duration: 0.55,
+      duration: 0.8,
       ease: "power3.out",
-    }, 1.1);
+    }, 0.65);
 
-    // 5. Fade the name in over the sculpture.
-    // No transform on the parent hero container.
-    tl.fromTo(
-      ".hero-title",
-      {
-        opacity: 0,
-        y: 18,
-      },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.62,
-        ease: "power3.out",
-        immediateRender: false,
-      },
-      1.45
-    );
-
-    // 6. Bring back the surrounding hero content.
-    tl.to(
-      ".welcome-text, .hero-description, .connect-button",
-      {
-        opacity: 1,
-        duration: 0.5,
-        ease: "power2.out",
-      },
-      1.53
-    );
-
-    tl.to(
-      ".site-header, .site-footer",
-      {
-        opacity: 1,
-        duration: 0.48,
-        ease: "power2.out",
-      },
-      1.58
-    );
-
-    // The heading is now fully visible before
-    // the scene returns to its normal home state.
+    // Name stays in front of the sculpture; no z-index switch mid-fade.
+    tl.set(".hero-content", { opacity: 1 }, 1.13);
+    tl.fromTo(".hero-title", {
+      opacity: 0,
+      y: 18,
+    }, {
+      opacity: 1,
+      y: 0,
+      duration: 0.58,
+      ease: "power3.out",
+      immediateRender: false,
+    }, 1.16);
+    tl.to(".welcome-text, .hero-description, .connect-button", {
+      opacity: 1,
+      duration: 0.44,
+      ease: "power2.out",
+    }, 1.27);
+    tl.to(".site-header, .site-footer", {
+      opacity: 1,
+      duration: 0.5,
+      ease: "power2.out",
+    }, 1.30);
   };
 
   return (
     <div className="dg-seamless-root">
+      {/* A single, continuously mounted Three.js canvas. */}
       <ChromeScene
         morphProgress={morphProgress}
-        targetRef={projectBallRef}
-        mode={mode}
+        targetRef={artRef}
+        mode={detailOpen ? "detail" : mode}
       />
 
-      {/* ORIGINAL HOMEPAGE */}
       <main
         id="hero"
         className="portfolio-hero"
         style={{
-          zIndex:
-            mode === "enter" || mode === "exit"
-              ? 40
-              : 1,
+          zIndex: mode === "enter" || mode === "exit" ? 40 : 1,
           background: "transparent",
         }}
       >
         <header className="site-header reveal-ui">
-          <a href="#hero" className="site-brand">
-            DG<span>.</span>
-          </a>
-
-          <a
-            href="mailto:dimpulgulla1@gmail.com"
-            className="header-contact"
-          >
+          <a href="#hero" className="site-brand">DG<span>.</span></a>
+          <a href="mailto:dimpulgulla1@gmail.com" className="header-contact">
             CONTACT ↗
           </a>
         </header>
 
         <div className="hero-content">
-          <p className="welcome-text reveal-ui">
-            WELCOME TO MY WORLD
-          </p>
-
-          <h1 className="hero-title">
-            DIMPUL
-            <br />
-            <span>GULLA.</span>
-          </h1>
-
+          <p className="welcome-text reveal-ui">WELCOME TO MY WORLD</p>
+          <h1 className="hero-title">DIMPUL<br /><span>GULLA.</span></h1>
           <p className="hero-description reveal-ui">
             Software Developer • QA • AI Evaluation
           </p>
-
           <button
             type="button"
             className="connect-button reveal-ui"
@@ -375,121 +231,17 @@ export default function App() {
             <span className="status-dot" />
             BUILT WITH CURIOSITY
           </div>
-
-          <span className="footer-hint">
-            MOVE YOUR CURSOR TO EXPLORE
-          </span>
+          <span className="footer-hint">MOVE YOUR CURSOR TO EXPLORE</span>
         </footer>
       </main>
 
-      {/* PROJECT PRESENTATION */}
-      <section
-        ref={projectRef}
-        id="projects"
-        className="dg-work"
-        aria-hidden={mode === "home"}
-        style={{
-          pointerEvents:
-            mode === "project" ? "auto" : "none",
-        }}
-      >
-        <header className="dg-work-header">
-          <span>01 / SELECTED WORK</span>
-          <span>PERSONAL PROJECT</span>
-        </header>
-
-        <div className="dg-work-body">
-          <div className="dg-work-copy">
-            <p className="dg-work-eyebrow">
-              FEATURED PROJECT / 001
-            </p>
-
-            <h2>
-              AI VOICE
-              <br />
-              <span>ASSISTANT.</span>
-            </h2>
-
-            <p className="dg-work-lead">
-              Exploring voice-based interaction and
-              AI-powered assistance.
-            </p>
-
-            <div className="dg-work-divider" />
-
-            <h3>PROJECT OVERVIEW</h3>
-
-            <p>
-              A personal project exploring how
-              conversational AI and voice interaction
-              can create more natural digital
-              experiences.
-            </p>
-
-            <h3>PROJECT FOCUS</h3>
-
-            <p>
-              Voice interaction, conversational AI,
-              and software development.
-            </p>
-
-            <div className="dg-work-tags">
-              <span>AI</span>
-              <span>VOICE INTERACTION</span>
-              <span>SOFTWARE DEVELOPMENT</span>
-            </div>
-          </div>
-
-          <div className="dg-work-visual">
-            <div className="dg-work-visual-top">
-              <span>VOICE / AI</span>
-              <span>001</span>
-            </div>
-
-            <div className="dg-work-orb">
-              <div
-                ref={projectBallRef}
-                className="dg-work-orb-core"
-              />
-
-              <div className="dg-work-ring dg-work-ring-one" />
-              <div className="dg-work-ring dg-work-ring-two" />
-            </div>
-
-            <div className="dg-work-wave">
-              {Array.from({ length: 35 }, (_, i) => (
-                <span
-                  key={i}
-                  style={{
-                    "--height": `${
-                      12 +
-                      Math.abs(Math.sin(i * 0.8)) * 50
-                    }px`,
-                    "--delay": `${-i * 0.08}s`,
-                  }}
-                />
-              ))}
-            </div>
-
-            <div className="dg-work-visual-bottom">
-              <span>CONCEPT VISUALIZATION</span>
-              <span>DG / 001</span>
-            </div>
-          </div>
-        </div>
-
-        <footer className="dg-work-footer">
-          <span>PROJECT 01 / 01</span>
-
-          <button
-            type="button"
-            onClick={backToHome}
-            disabled={mode !== "project"}
-          >
-            BACK TO HOME ↑
-          </button>
-        </footer>
-      </section>
+      <PortfolioHub
+        hubRef={hubRef}
+        active={mode === "hub"}
+        artRef={artRef}
+        onDetailChange={setDetailOpen}
+        onClose={backToHome}
+      />
     </div>
   );
 }

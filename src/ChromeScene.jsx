@@ -64,11 +64,17 @@ function ChromeSculpture({ morphProgress, targetRef, mode }) {
     state.camera.updateProjectionMatrix();
 
     const seconds = state.clock.elapsedTime;
+    // On the portfolio page the *same* chrome object keeps swinging gently,
+    // even when the mouse is idle. Homepage motion remains unchanged.
+    const hubSwing = mode === "hub";
+    const swingX = hubSwing ? Math.sin(seconds * 0.62) * 0.16 : 0;
+    const swingY = hubSwing ? Math.cos(seconds * 0.48) * 0.22 : 0;
+    const mouseStrength = hubSwing ? 0.45 : (1 - travel);
     group.current.rotation.x = THREE.MathUtils.damp(
-      group.current.rotation.x, mouse.current.x * (1 - travel), 2, delta
+      group.current.rotation.x, mouse.current.x * mouseStrength + swingX, 2, delta
     );
     group.current.rotation.y = THREE.MathUtils.damp(
-      group.current.rotation.y, mouse.current.y * (1 - travel), 2, delta
+      group.current.rotation.y, mouse.current.y * mouseStrength + swingY, 2, delta
     );
     group.current.rotation.z += delta * 0.09;
     group.current.rotation.y += delta * smooth * 0.2;

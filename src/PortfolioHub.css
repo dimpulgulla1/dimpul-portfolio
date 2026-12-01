@@ -417,3 +417,33 @@
 }
 .hub-professional-name { font-size:clamp(17px,1.9vw,24px);letter-spacing:-.03em; }
 @media(max-width:650px){.hub-professional-action{min-height:115px}.hub-professional-name{font-size:17px}}
+
+/* Professional project names are display-only, not openable cards. */
+.portfolio-hub .hub-professional-action { cursor: default; }
+.portfolio-hub .hub-professional-card:hover { transform: none; background: linear-gradient(145deg,#171d1b,#0b0f0d); border-color: #ffffff22; }
+/* The DG logo is a consistent, accessible route home on portfolio and detail pages. */
+.portfolio-hub .hub-logo { cursor: pointer; }
+.portfolio-hub .hub-logo:hover { color: #b8ff65; }
+
+/* Dec 2026: named professional engagements are labels only — no links or affordances. */
+.portfolio-hub .hub-professional-card,
+.portfolio-hub .hub-professional-card:hover {
+  cursor: default !important;
+  transform: none !important;
+  border-color: #ffffff22 !important;
+  background: linear-gradient(145deg,#171d1b,#0b0f0d) !important;
+  box-shadow: none !important;
+}
+.portfolio-hub .hub-professional-action,
+.portfolio-hub .hub-professional-name { cursor: default !important; }
+/* Hide legacy caption even when an older Hub component is cached. */
+.portfolio-hub .hub-art-label { display: none !important; }
+/* DG is an accessible, prominent home control on portfolio and detail views. */
+.portfolio-hub .hub-topbar .hub-logo,
+.portfolio-hub .hub-detail-header .hub-logo {
+  position: relative;
+  z-index: 20;
+  pointer-events: auto !important;
+  cursor: pointer;
+  touch-action: manipulation;
+}

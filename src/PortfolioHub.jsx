@@ -69,6 +69,15 @@ export default function PortfolioHub({ onClose, hubRef, artRef, active, onDetail
     setSelectedProject(name);
     onDetailChange?.(true);
   };
+  // Always return to the original homepage, even when a project detail is open.
+  const goHome = () => {
+    if (selectedProject) {
+      setSelectedProject(null);
+      onDetailChange?.(false);
+    }
+    onClose?.(true);
+  };
+
   const closeProject = () => {
     setSelectedProject(null);
     onDetailChange?.(false);
@@ -129,7 +138,7 @@ export default function PortfolioHub({ onClose, hubRef, artRef, active, onDetail
       style={{ zIndex: 20, pointerEvents: active ? "auto" : "none", animation: "none" }}
     >
       <div className="hub-topbar">
-        <button type="button" className="hub-logo" onClick={(event) => goToSection(event, "hub-intro")}>DG<span>.</span> <small>/ PORTFOLIO</small></button>
+        <button type="button" className="hub-logo" onClick={goHome} aria-label="DG — Return to homepage" title="Back to home">DG<span>.</span> <small>/ PORTFOLIO</small></button>
         <nav className="hub-nav" aria-label="Portfolio sections">
           <button type="button" onClick={(event) => goToSection(event, "hub-projects")}>Projects</button>
           <button type="button" onClick={(event) => goToSection(event, "hub-skills")}>Skills</button>
@@ -163,7 +172,7 @@ export default function PortfolioHub({ onClose, hubRef, artRef, active, onDetail
             <div className="hub-art-sparks" aria-hidden="true">
               {ambientParticles.map(({id,style}) => <i key={id} style={style} />)}
             </div>
-            <div className="hub-art-label">SAME SCULPTURE · CONTINUOUS MOTION</div>
+            
           </div>
         </section>
 
@@ -224,16 +233,10 @@ export default function PortfolioHub({ onClose, hubRef, artRef, active, onDetail
               <div className="hub-professional-grid">
                 {professionalProjects.map((name, index) => (
                   <article className="hub-professional-card" key={name}>
-                    <button
-                      type="button"
-                      className="hub-professional-action"
-                      onClick={() => openProject(name)}
-                      aria-label={`View approved project overview for ${name}`}
-                    >
+                    <div className="hub-professional-action">
                       <span className="hub-project-index">{String(index + 1).padStart(2, "0")}</span>
                       <strong className="hub-professional-name">{name}</strong>
-                      <span className="hub-card-mark" aria-hidden="true">↗</span>
-                    </button>
+                    </div>
                   </article>
                 ))}
               </div>
@@ -308,7 +311,7 @@ export default function PortfolioHub({ onClose, hubRef, artRef, active, onDetail
       {selectedProject && (
         <div className="hub-detail-screen" role="dialog" aria-modal="true" aria-label={`${selectedProject} project details`}>
           <header className="hub-detail-header">
-            <span className="hub-logo">DG<span>.</span></span>
+            <button type="button" className="hub-logo" onClick={goHome} aria-label="DG — Return to homepage" title="Back to home">DG<span>.</span></button>
             <button className="hub-detail-back" type="button" onClick={returnToProjects}>← ALL PROJECTS</button>
           </header>
           {selectedProject === "AI Voice Assistant" ? (
@@ -344,21 +347,7 @@ export default function PortfolioHub({ onClose, hubRef, artRef, active, onDetail
               </div>
               <div className="hub-voice-visual hub-portfolio-visual" aria-hidden="true"><div className="hub-portfolio-symbol">DG<span>.</span></div></div>
             </div>
-          ) : (
-            <div className="hub-voice-body hub-confidential-body">
-              <div className="hub-voice-text">
-                <span className="hub-kicker">PROFESSIONAL PROJECT / APPROVED NAME</span>
-                <h2>{selectedProject.toUpperCase()}<em>.</em></h2>
-                <p className="hub-voice-lead">Professional AI and quality assurance project experience.</p>
-                <div className="hub-voice-line" />
-                <h3>PUBLIC PROJECT OVERVIEW</h3>
-                <p>This name is approved for portfolio display. Specific client requirements, implementations, and non-public deliverables are not included here.</p>
-              </div>
-              <div className="hub-voice-visual hub-portfolio-visual" aria-hidden="true">
-                <div className="hub-portfolio-symbol">DG<span>.</span></div>
-              </div>
-            </div>
-          )}
+          ) : null}
           <footer className="hub-detail-footer"><span>PERSONAL PROJECTS</span><button type="button" onClick={returnToProjects}>← BACK TO PROJECTS</button></footer>
         </div>
       )}
